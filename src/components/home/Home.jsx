@@ -1,204 +1,102 @@
-"use client";
+import { ArrowRight } from "lucide-react";
+import ScrambleText from "@/components/fx/ScrambleText.jsx";
+import Typewriter from "@/components/fx/Typewriter.jsx";
+import CountUp from "@/components/fx/CountUp.jsx";
+import Terminal from "@/components/terminal/Terminal.jsx";
+import OpenTerminalButton from "@/components/terminal/OpenTerminalButton.jsx";
+import EventStream from "./EventStream.jsx";
+import { profile, heroStats, socials, RESUME_PATH } from "@/data/portfolio";
 
-import { useState, useEffect, useRef, useCallback, memo } from "react";
-import {
-  Linkedin,
-  Github,
-  Instagram,
-  Mail,
-  ArrowRight,
-  Sparkles,
-  ArrowBigDown,
-  ArrowDown,
-} from "lucide-react";
-import { AnimatedBackground } from "@/components/skills/AnimatedBackground";
-import PopUpForm from "@/components/forms/PopUpForm";
-
-const roles = [
-  "MERN Stack Developer",
-  "React.js Developer",
-  "Next.js Developer",
-  "Full Stack Web Developer",
-  "Frontend Engineer",
-  "Performance-Focused UI Developer",
-  "React.js, Next.js, Node.js Expert"
+const ROLES = [
+  "backend engineer",
+  "distributed systems builder",
+  "event-driven architect",
+  "api security nerd",
+  "full-stack shipper",
 ];
 
-// Memoized components to prevent unnecessary re-renders
-const HeroHeading = memo(() => (
-  <h3 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight tracking-tight">
-    <span className="block bg-gradient-to-r from-purple-200 via-purple-100 to-purple-300 bg-clip-text text-transparent">
-      Transforming Ideas
-    </span>
-    <span className="block bg-gradient-to-r from-purple-200 via-purple-100 to-purple-300 bg-clip-text text-transparent">
-      Into Fast,
-    </span>
-    <span className="block bg-gradient-to-r from-purple-400 via-purple-300 to-purple-500 bg-clip-text text-transparent">
-      Modern Digital Experiences
-    </span>
-  </h3>
-));
-HeroHeading.displayName = 'HeroHeading';
-
-const Subtitle = memo(() => (
-  <h1 className="text-white text-xl font-semibold">
-    Ganesh Kumbhar – MERN Stack Developer | React.js, Next.js, Node.js Expert
-  </h1>
-));
-Subtitle.displayName = 'Subtitle';
-
-const Description = memo(() => (
-  <p className="max-w-4xl mx-auto text-sm sm:text-base text-gray-400 leading-relaxed font-light">
-    Crafting{" "}
-    <span className="text-purple-300 font-medium">
-      performant, accessible, and beautiful interfaces
-    </span>{" "}
-    using React, Next.js, Node.js, and modern web technologies. I
-    specialize in building production-ready applications that users
-    love.
-  </p>
-));
-Description.displayName = 'Description';
-
-// Memoized CTA Buttons component
-const CTAButtons = memo(({ onDownloadClick, onViewProjectsClick }) => (
-  <div
-    className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4"
-    style={{ animationDelay: "0.2s" }}
-  >
-    <button
-      onClick={onDownloadClick}
-      className="group relative px-8 py-3.5 text-sm sm:text-base font-semibold text-white rounded-lg bg-purple-600 hover:bg-purple-700 transition-all duration-300 shadow-lg shadow-purple-500/25 hover:shadow-purple-500/40 hover:scale-105 flex items-center justify-between gap-2"
-    >
-      <span>Download Resume</span>
-      <ArrowDown className="absolute right-3 w-4 h-4 text-2xl font-bold group-hover:translate-x-1 transition-transform" />
-    </button>
-    <button
-      onClick={onViewProjectsClick}
-      className="px-8 py-3.5 text-sm sm:text-base font-semibold text-purple-200 rounded-lg border border-purple-500/40 bg-white/5 hover:bg-white/10 hover:border-purple-400/60 transition-all duration-300 backdrop-blur-sm"
-    >
-      View Projects
-    </button>
-  </div>
-));
-CTAButtons.displayName = 'CTAButtons';
-
-// Memoized rotating role component
-const RotatingRole = memo(({ role }) => (
-  <div className="h-2 flex items-center m-6">
-    <h2 className="text-3xl font-bold sm:text-5xl text-purple-300 transition-all duration-500 inline-block">
-      {role}
-    </h2>
-  </div>
-));
-RotatingRole.displayName = 'RotatingRole';
-
 export default function Home() {
-  const [currentRole, setCurrentRole] = useState(0);
-  const [isInView, setIsInView] = useState(false);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  
-  const sectionRef = useRef(null);
-  const intervalRef = useRef(null);
-
-  // Memoized handlers to prevent function recreation on each render
-  const handleDownloadClick = useCallback(() => {
-    setIsFormOpen(true);
-  }, []);
-
-  const handleViewProjectsClick = useCallback(() => {
-    const projectsSection = document.getElementById("projects");
-    if (projectsSection) {
-      projectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, []);
-
-  const handleFormClose = useCallback(() => {
-    setIsFormOpen(false);
-  }, []);
-
-  // Intersection Observer setup
-  useEffect(() => {
-    const currentSection = sectionRef.current;
-    if (!currentSection) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    observer.observe(currentSection);
-
-    return () => {
-      if (currentSection) {
-        observer.unobserve(currentSection);
-      }
-    };
-  }, []);
-
-  // Role rotation effect
-  useEffect(() => {
-    if (!isInView) return;
-
-    intervalRef.current = setInterval(() => {
-      setCurrentRole((prev) => (prev + 1) % roles.length);
-    }, 3000);
-
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [isInView]);
-
   return (
-    <section
-      id="home"
-      ref={sectionRef}
-      className="relative h-auto bg-gradient-to-b from-black via-[#0a0515] to-black overflow-hidden flex items-center"
-    >
-      <AnimatedBackground />
+    <section id="home" className="relative pt-24 sm:pt-28">
+      <div className="container-page grid items-center gap-12 pb-16 lg:grid-cols-12 lg:gap-10 lg:pb-20">
+        <div className="lg:col-span-7">
+          <p className="animate-fade-up inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 px-3 py-1.5 font-mono text-[11px] text-muted sm:text-xs">
+            <span className="live-dot" aria-hidden />
+            <span>
+              <span className="text-accent">online</span> · software engineer @ {profile.currentCompany}
+            </span>
+          </p>
 
-      <div className="container mx-auto px-4 sm:px-8 py-16 lg:py-24 relative z-10">
-        <div className="w-full max-w-7xl mx-auto">
-          {/* Hero Content */}
-          <div
-            className="space-y-8 text-center opacity-0 animate-fade-in"
-            style={{ animationDelay: "0.1s" }}
-          >
-            {/* Main Heading */}
-            <div className="space-y-6">
-              <HeroHeading />
+          <h1 className="mt-7 font-mono font-extrabold uppercase leading-[0.95] tracking-tighter">
+            <span className="sr-only">{profile.name} — {profile.title}</span>
+            <span aria-hidden className="block text-[13vw] text-white sm:text-7xl lg:text-[5.6rem]">
+              <ScrambleText text="Ganesh" className="glitch inline-block" data-text="GANESH" duration={700} />
+            </span>
+            <span aria-hidden className="block text-[13vw] text-accent glow sm:text-7xl lg:text-[5.6rem]">
+              <ScrambleText text="Kumbhar" className="glitch inline-block" data-text="KUMBHAR" duration={900} delay={150} />
+            </span>
+          </h1>
 
-              {/* Subtitle with Rotating Role */}
-              <div className="flex flex-col items-center gap-4">
-                <Subtitle />
-                <RotatingRole role={roles[currentRole]} />
-              </div>
-            </div>
+          <p className="mt-6 font-mono text-base text-ink sm:text-xl" aria-hidden>
+            <span className="text-accent">&gt;</span> <Typewriter words={ROLES} className="text-cyan" />
+          </p>
 
-            {/* Description */}
-            <Description />
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            I build the systems behind <span className="text-ink">real-time security alerts</span> — RabbitMQ
+            pipelines, WebSockets and PostgreSQL serving <span className="text-ink">7,000+ intrusion panels</span>.
+            Python, FastAPI and React, with security and correctness designed in from the start.
+          </p>
 
-            {/* CTA Buttons */}
-            <CTAButtons 
-              onDownloadClick={handleDownloadClick}
-              onViewProjectsClick={handleViewProjectsClick}
-            />
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a href="#work" className="btn btn-primary">
+              ./view_work.sh
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+            <a href={RESUME_PATH} download className="btn btn-ghost">
+              resume.pdf ↓
+            </a>
+            <OpenTerminalButton className="btn btn-ghost hidden sm:inline-flex">
+              open terminal <kbd className="rounded border border-line-2 px-1.5 text-[10px] text-subtle">~</kbd>
+            </OpenTerminalButton>
           </div>
+
+          <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs text-subtle">
+            {socials.map((s) => (
+              <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-accent">
+                [{s.name.toLowerCase()}]
+              </a>
+            ))}
+            <span>· {profile.location}</span>
+          </div>
+
+          <p className="mt-5 hidden font-mono text-[11px] text-subtle sm:block">
+            <span className="text-amber">{"//"}</span> your cursor is the message broker — click anywhere to publish an
+            event
+          </p>
+        </div>
+
+        <div className="animate-fade-up lg:col-span-5" style={{ animationDelay: "200ms" }}>
+          <Terminal autoRun={["whoami", "neofetch"]} className="h-[380px] sm:h-[420px]" />
         </div>
       </div>
 
-      <PopUpForm
-        isOpen={isFormOpen}
-        onClose={handleFormClose}
-        isResume={true}
-      />
+      <div className="container-page">
+        <dl className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
+          {heroStats.map((stat, i) => (
+            <div
+              key={stat.label}
+              className={`flex flex-col px-2 py-6 sm:px-6 ${i % 2 ? "border-l border-line" : ""} ${i === 2 ? "lg:border-l" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""}`}
+            >
+              <dt className="order-2 mt-1 font-mono text-[11px] leading-snug text-muted sm:text-xs">{stat.label}</dt>
+              <dd className="font-mono text-3xl font-bold text-white sm:text-4xl">
+                <CountUp value={stat.value} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <EventStream />
     </section>
   );
 }

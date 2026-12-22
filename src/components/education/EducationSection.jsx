@@ -1,180 +1,73 @@
-"use client";
-import {
-  GraduationCap,
-  Calendar,
-  MapPin,
-  Award,
-  BookOpen,
-  Star,
-} from "lucide-react";
-import { memo, useMemo, useCallback } from "react";
-import { AnimatedBackground } from "../skills/AnimatedBackground.jsx";
+import { ArrowUpRight } from "lucide-react";
+import SectionHeading from "@/components/ui/SectionHeading.jsx";
+import Reveal from "@/components/ui/Reveal.jsx";
+import { education, achievements, certifications } from "@/data/portfolio";
 
-// Memoized Header Component
-const SectionHeader = memo(() => (
-  <div className="text-center mb-12 opacity-0 animate-fade-in">
-    <h2 className="text-6xl font-bold bg-gradient-to-r from-[rgb(173,151,245)] to-[rgb(147,108,255)] bg-clip-text text-transparent mb-4">
-      <span className="text-white">Educational</span> Journey
-    </h2>
-    <p className="text-gray-400">Academic background & qualifications</p>
-  </div>
-));
-SectionHeader.displayName = "SectionHeader";
-
-// Memoized Grade Display Component
-const GradeDisplay = memo(({ grade, gradeColor }) => (
-  <div className="text-right">
-    <div className="flex items-center mb-1">
-      <Star className="w-4 h-4 text-yellow-500 mr-1" />
-      <span className="text-xs text-gray-400">Grade</span>
-    </div>
-    <div className={`text-xl font-bold ${gradeColor}`}>{grade}</div>
-  </div>
-));
-GradeDisplay.displayName = "GradeDisplay";
-
-// Memoized Education Info Component
-const EducationInfo = memo(({ edu }) => (
-  <>
-    {/* Icon & Degree */}
-    <div className="flex items-center mb-3">
-      <div className="w-10 h-10 bg-indigo-500/20 rounded-lg flex items-center justify-center mr-3">
-        <edu.icon className="w-5 h-5 text-indigo-400" />
-      </div>
-      <div>
-        <h3 className="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">
-          {edu.degree}
-        </h3>
-        <p className="text-indigo-400 text-sm font-medium">{edu.field}</p>
-      </div>
-    </div>
-
-    {/* Institution */}
-    <h4 className="text-gray-300 font-medium mb-3">{edu.institution}</h4>
-
-    {/* Duration & Location */}
-    <div className="flex items-center gap-4 text-sm text-gray-400 mb-3">
-      <div className="flex items-center">
-        <Calendar className="w-4 h-4 mr-1" />
-        {edu.duration}
-      </div>
-      <div className="flex items-center">
-        <MapPin className="w-4 h-4 mr-1" />
-        {edu.location}
-      </div>
-    </div>
-  </>
-));
-EducationInfo.displayName = "EducationInfo";
-
-// Memoized Education Card Component
-const EducationCard = memo(({ edu, index, gradeColor }) => (
-  <div
-    className="relative opacity-0 animate-slide-in"
-    style={{ animationDelay: `${index * 100}ms` }}
-  >
-    {/* Timeline Dot */}
-    <div className="absolute left-6 w-3 h-3 bg-indigo-500 rounded-full transform -translate-x-1/2 hidden md:block"></div>
-
-    {/* Content */}
-    <div className="md:ml-16 bg-white/5 border border-gray-800 rounded-2xl p-6 hover:border-indigo-500/30 hover:bg-white/10 transition-all duration-300 group hover:scale-105 hover:-translate-y-1">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <EducationInfo edu={edu} />
-        </div>
-        <GradeDisplay grade={edu.grade} gradeColor={gradeColor} />
-      </div>
-    </div>
-  </div>
-));
-EducationCard.displayName = "EducationCard";
-
-const EducationSection = ({ref}) => {
-  // Memoize education data to prevent recreation
-  const educationData = useMemo(
-    () => [
-      {
-        id: 1,
-        degree: "B.Tech",
-        field: "Electronics & Telecommunications",
-        institution: "Karmayogi Institute of Technology",
-        location: "Solapur, Maharashtra",
-        duration: "2020 – 2024",
-        grade: "8.4 CGPA",
-        icon: GraduationCap,
-      },
-      {
-        id: 2,
-        degree: "HSC",
-        field: "Science Stream",
-        institution: "Abasaheb Khebudkar Junior College",
-        location: "Atpadi, Maharashtra",
-        duration: "2018 – 2020",
-        grade: "67%",
-        icon: BookOpen,
-      },
-      {
-        id: 3,
-        degree: "SSC",
-        field: "General Education",
-        institution: "Vithalapur High School",
-        location: "Vithalapur, Maharashtra",
-        duration: "2017 – 2018",
-        grade: "88%",
-        icon: Award,
-      },
-    ],
-    []
-  );
-
-  // Memoize grade color calculation function
-  const getGradeColor = useCallback((grade) => {
-    if (grade.includes("CGPA")) {
-      const cgpa = Number.parseFloat(grade.split(" ")[0]);
-      return cgpa >= 8.0 ? "text-indigo-400" : "text-indigo-300";
-    } else {
-      const percentage = Number.parseInt(grade.replace("%", ""), 10);
-      return percentage >= 80 ? "text-indigo-400" : "text-indigo-300";
-    }
-  }, []);
-
-  // Pre-calculate grade colors using useMemo
-  const educationWithColors = useMemo(
-    () =>
-      educationData.map((edu) => ({
-        ...edu,
-        gradeColor: getGradeColor(edu.grade),
-      })),
-    [educationData, getGradeColor]
-  );
-
+export default function EducationSection() {
   return (
-    <section 
-    ref={ref}
-    className="py-8 relative bg-black" id="education">
-      <AnimatedBackground />
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionHeader />
+    <section id="education" className="section">
+      <div className="container-page">
+        <SectionHeading index="05" path="education" command="cat education.txt achievements.md" title="Foundations" />
 
-        {/* Education Timeline */}
-        <div className="relative">
-          {/* Timeline Line */}
-          <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-indigo-500/30 hidden md:block"></div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <Reveal className="panel panel-hover p-6 sm:p-7">
+            <p className="font-mono text-xs text-subtle">{education.period}</p>
+            <h3 className="mt-3 font-mono text-lg font-bold text-white sm:text-xl">{education.degree}</h3>
+            <p className="mt-1 text-muted">{education.institution}</p>
+            <div className="mt-6 font-mono text-xs">
+              <div className="flex justify-between text-subtle">
+                <span>cgpa</span>
+                <span className="text-accent">8.4 / 10</span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded bg-line">
+                <div className="h-full w-[84%] bg-accent shadow-[0_0_10px_#3dfc9a]" />
+              </div>
+            </div>
+          </Reveal>
 
-          <div className="space-y-8">
-            {educationWithColors.map((edu, index) => (
-              <EducationCard
-                key={edu.id}
-                edu={edu}
-                index={index}
-                gradeColor={edu.gradeColor}
-              />
-            ))}
-          </div>
+          <Reveal delay={100} className="panel panel-hover p-6 sm:p-7">
+            <p className="font-mono text-xs text-subtle">achievements.md</p>
+            <ul className="mt-4 space-y-4">
+              {achievements.map((a) => (
+                <li key={a} className="flex gap-3 text-sm leading-relaxed text-ink sm:text-base">
+                  <span className="font-mono text-accent">[x]</span>
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
+
+        <Reveal className="window mt-5">
+          <div className="window-bar">
+            <span className="dots" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>ls -la ~/certs</span>
+          </div>
+          <ul className="p-3 font-mono text-xs sm:p-4 sm:text-[13px]">
+            {certifications.map((cert) => (
+              <li key={cert.href}>
+                <a
+                  href={cert.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-3 rounded px-2 py-2 transition-colors hover:bg-accent/8 sm:gap-6"
+                >
+                  <span className="hidden text-subtle sm:inline">-r--r--r--</span>
+                  <span className="w-24 shrink-0 text-cyan">{cert.provider.toLowerCase()}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink group-hover:text-accent">
+                    {cert.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}.cert
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-subtle group-hover:text-accent" aria-label="View certificate" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
-};
-
-export default memo(EducationSection);
+}

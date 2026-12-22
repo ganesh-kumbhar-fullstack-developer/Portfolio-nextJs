@@ -1,293 +1,139 @@
 "use client";
-import { useMemo, memo, useCallback } from "react";
+import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { Send, MessageSquare, User, Mail, Phone, FileText, MessageCircle, Loader2, Sparkles } from "lucide-react";
 
-// Memoized Form Header
-const FormHeader = memo(() => (
-  <div className="text-center mb-8 opacity-0 animate-slide-in" style={{ animationDelay: "200ms" }}>
-    <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-3xl mb-4 shadow-lg shadow-indigo-500/30">
-      <MessageSquare className="w-10 h-10 text-white" />
-    </div>
-    <h2 className="text-3xl font-bold text-white mb-2">Let's Connect</h2>
-  </div>
-));
-FormHeader.displayName = 'FormHeader';
+const validationSchema = Yup.object({
+  fullName: Yup.string().trim().min(2, "name: too short").max(80, "name: too long").required("name: required"),
+  email: Yup.string().trim().email("email: invalid address").required("email: required"),
+  subject: Yup.string().trim().max(120, "subject: too long"),
+  msg: Yup.string()
+    .trim()
+    .min(10, "message: at least 10 characters")
+    .max(2000, "message: under 2000 characters")
+    .required("message: required"),
+});
 
-// Memoized Input Field Component
-const FormInput = memo(({ 
-  icon: Icon, 
-  label, 
-  type, 
-  name, 
-  placeholder, 
-  value, 
-  onChange, 
-  onBlur, 
-  error, 
-  touched, 
-  disabled,
-  delay 
-}) => (
-  <div className="opacity-0 animate-slide-in" style={{ animationDelay: `${delay}ms` }}>
-    <label className="block text-indigo-300 font-semibold mb-3">{label}</label>
-    <div className="relative group">
-      <Icon className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-indigo-400 group-focus-within:text-indigo-300 transition-colors duration-150" />
-      <input
-        type={type}
+const STEPS = ["validating input", "opening smtp connection", "encrypting payload (TLS)", "delivering message"];
+
+function Field({ formik, name, label, optional, as = "input", ...props }) {
+  const Tag = as;
+  const error = formik.touched[name] && formik.errors[name];
+  const id = `contact-${name}`;
+  return (
+    <div>
+      <label htmlFor={id} className="flex items-baseline gap-2 font-mono text-xs">
+        <span className="text-accent">?</span>
+        <span className="text-ink">{label}</span>
+        {optional && <span className="text-subtle">(optional)</span>}
+      </label>
+      <Tag
+        id={id}
         name={name}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        disabled={disabled}
-        className={`w-full bg-gray-800/60 border-2 rounded-2xl pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:outline-none transition-colors duration-150 ${
-          touched && error
-            ? "border-red-400 focus:border-red-400 focus:shadow-lg focus:shadow-red-500/20"
-            : "border-indigo-500/30 focus:border-indigo-400 focus:shadow-lg focus:shadow-indigo-500/20 hover:border-indigo-400/50"
-        }`}
+        value={formik.values[name]}
+        onChange={formik.handleChange}
+        onBlur={formik.handleBlur}
+        disabled={formik.isSubmitting}
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={`field ${error ? "border-danger/70" : ""} ${as === "textarea" ? "resize-y" : ""}`}
+        {...props}
       />
-      {touched && error && (
-        <p className="text-red-400 text-sm mt-2 opacity-0 animate-fade-in">{error}</p>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 font-mono text-[11px] text-danger">
+          ✗ {error}
+        </p>
       )}
     </div>
-  </div>
-));
-FormInput.displayName = 'FormInput';
-
-// Memoized Textarea Component
-const FormTextarea = memo(({ 
-  name, 
-  placeholder, 
-  value, 
-  onChange, 
-  onBlur, 
-  error, 
-  touched, 
-  disabled 
-}) => (
-  <div className="opacity-0 animate-slide-in" style={{ animationDelay: "700ms" }}>
-    <label className="block text-indigo-300 font-semibold mb-3">Message</label>
-    <div className="relative group">
-      <MessageCircle className="absolute left-4 top-6 w-5 h-5 text-indigo-400 group-focus-within:text-indigo-300 transition-colors duration-150" />
-      <textarea
-        name={name}
-        rows={5}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        disabled={disabled}
-        className={`w-full bg-gray-800/60 border-2 rounded-2xl pl-12 pr-4 py-4 text-white placeholder-gray-400 focus:outline-none resize-none transition-colors duration-150 ${
-          touched && error
-            ? "border-red-400 focus:border-red-400 focus:shadow-lg focus:shadow-red-500/20"
-            : "border-indigo-500/30 focus:border-indigo-400 focus:shadow-lg focus:shadow-indigo-500/20 hover:border-indigo-400/50"
-        }`}
-      />
-      {touched && error && (
-        <p className="text-red-400 text-sm mt-2 opacity-0 animate-fade-in">{error}</p>
-      )}
-    </div>
-  </div>
-));
-FormTextarea.displayName = 'FormTextarea';
-
-// Memoized Submit Button
-const SubmitButton = memo(({ isSubmitting }) => (
-  <div className="opacity-0 animate-slide-in" style={{ animationDelay: "800ms" }}>
-    <button
-      type="submit"
-      disabled={isSubmitting}
-      className="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white font-bold py-5 px-8 rounded-2xl transition-colors duration-200 flex items-center justify-center space-x-3 shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 disabled:opacity-70 disabled:cursor-not-allowed"
-    >
-      {isSubmitting ? (
-        <>
-          <Loader2 className="w-6 h-6 animate-spin" />
-          <span>Sending Message...</span>
-        </>
-      ) : (
-        <>
-          <Send className="w-6 h-6" />
-          <span>Send Message</span>
-          <Sparkles className="w-5 h-5" />
-        </>
-      )}
-    </button>
-  </div>
-));
-SubmitButton.displayName = 'SubmitButton';
-
-const ContactForm = () => {
-  // Memoize validation schema for better performance
-  const validationSchema = useMemo(
-    () =>
-      Yup.object({
-        fullName: Yup.string()
-          .min(2, "Name must be at least 2 characters")
-          .max(50, "Name must be less than 50 characters")
-          .required("Full name is required"),
-        email: Yup.string().email("Invalid email address").required("Email is required"),
-        mobNo: Yup.string()
-          .matches(/^[0-9]{10}$/, "Mobile number must be 10 digits")
-          .required("Mobile number is required"),
-        city: Yup.string()
-          .min(5, "City must be at least 3 characters")
-          .max(100, "City must be less than 20 characters")
-          .required("City is required"),
-        msg: Yup.string()
-          .min(10, "Message must be at least 10 characters")
-          .max(500, "Message must be less than 500 characters")
-          .required("Message is required"),
-      }),
-    []
   );
+}
 
-  // Memoized toast configuration
-  const toastConfig = useMemo(
-    () => ({
-      position: "top-right",
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-    }),
-    []
-  );
+export default function ContactForm() {
+  const [log, setLog] = useState([]);
 
   const formik = useFormik({
-    initialValues: {
-      fullName: "",
-      email: "",
-      mobNo: "",
-      city: "",
-      msg: "",
-    },
+    initialValues: { fullName: "", email: "", subject: "", msg: "", website: "" },
     validationSchema,
-    onSubmit: async (values, { setSubmitting, resetForm }) => {
+    onSubmit: async (values, { resetForm }) => {
+      setLog([]);
+      // Show progress lines while the request is in flight
+      const timers = STEPS.map((step, i) => setTimeout(() => setLog((l) => [...l, { text: step, ok: true }]), i * 350));
       try {
-        setSubmitting(true);
-
-        await axios.post("https://portfolio-form-backend-t69y.onrender.com/api/contact-form", values, {
-          timeout: 10000,
-        });
-
-        toast.success("Form submitted successfully.", {
-          ...toastConfig,
-          autoClose: 5000,
-        });
-
+        await Promise.all([
+          axios.post("/api/contact", values, { timeout: 15000 }),
+          new Promise((r) => setTimeout(r, STEPS.length * 350)),
+        ]);
+        setLog((l) => [...l, { text: "message delivered · exit 0", ok: true, done: true }]);
+        toast.success("Message delivered. I'll get back to you soon!");
         resetForm();
       } catch (error) {
-        console.error("Contact form error:", error);
-
-        const errorMessage = error.response?.data?.message || "Something went wrong. Please try again.";
-
-        toast.error(errorMessage, {
-          ...toastConfig,
-          autoClose: 6000,
-        });
-      } finally {
-        setSubmitting(false);
+        timers.forEach(clearTimeout);
+        setLog((l) => [...l, { text: "delivery failed · exit 1", ok: false, done: true }]);
+        toast.error(error.response?.data?.error || "Something went wrong. Email me at ganeshhh2003@gmail.com.");
       }
     },
   });
 
   return (
-    <div className="relative opacity-0 animate-fade-in">
-      {/* Decorative Elements */}
-      <div className="absolute -top-8 -left-8 w-32 h-32 bg-gradient-to-br from-indigo-500/20 to-indigo-600/20 rounded-full blur-2xl" />
-      <div className="absolute -bottom-8 -right-8 w-40 h-40 bg-gradient-to-br from-indigo-400/20 to-indigo-500/20 rounded-full blur-2xl" />
-
-      <div className="relative bg-gradient-to-br from-gray-900/80 to-gray-800/80 backdrop-blur-xl border border-indigo-500/30 rounded-3xl p-8 shadow-2xl shadow-indigo-500/10">
-        <FormHeader />
-
-        <form onSubmit={formik.handleSubmit} className="space-y-6">
-          {/* Name and Email Row */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <FormInput
-              icon={User}
-              label="Full Name"
-              type="text"
-              name="fullName"
-              placeholder="Your full name"
-              value={formik.values.fullName}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.errors.fullName}
-              touched={formik.touched.fullName}
-              disabled={formik.isSubmitting}
-              delay={300}
-            />
-
-            <FormInput
-              icon={Mail}
-              label="Email Address"
-              type="email"
-              name="email"
-              placeholder="your.email@example.com"
-              value={formik.values.email}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.errors.email}
-              touched={formik.touched.email}
-              disabled={formik.isSubmitting}
-              delay={400}
-            />
-          </div>
-
-          {/* Phone and Subject Row */}
-          <div className="grid md:grid-cols-2 gap-6">
-            <FormInput
-              icon={Phone}
-              label="Mobile Number"
-              type="tel"
-              name="mobNo"
-              placeholder="Your mobile number"
-              value={formik.values.mobNo}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.errors.mobNo}
-              touched={formik.touched.mobNo}
-              disabled={formik.isSubmitting}
-              delay={500}
-            />
-
-            <FormInput
-              icon={FileText}
-              label="Subject"
-              type="text"
-              name="city"
-              placeholder="What's this about?"
-              value={formik.values.city}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.errors.city}
-              touched={formik.touched.city}
-              disabled={formik.isSubmitting}
-              delay={600}
-            />
-          </div>
-
-          {/* Message */}
-          <FormTextarea
-            name="msg"
-            placeholder="Tell me about your project or just say hello..."
-            value={formik.values.msg}
-            onChange={formik.handleChange}
-            onBlur={formik.handleBlur}
-            error={formik.errors.msg}
-            touched={formik.touched.msg}
-            disabled={formik.isSubmitting}
-          />
-
-          <SubmitButton isSubmitting={formik.isSubmitting} />
-        </form>
+    <form onSubmit={formik.handleSubmit} noValidate className="window relative">
+      <div className="window-bar">
+        <span className="dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>bash — send_message.sh</span>
       </div>
-    </div>
-  );
-};
 
-export default memo(ContactForm);
+      <div className="space-y-6 p-5 sm:p-7">
+        <p className="font-mono text-xs text-subtle">
+          <span className="text-accent">guest@ganesh-os</span>:<span className="text-cyan">~</span>$ ./send_message.sh
+          --interactive
+        </p>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field formik={formik} name="fullName" label="your name" autoComplete="name" placeholder="Ada Lovelace" />
+          <Field formik={formik} name="email" label="your email" type="email" autoComplete="email" placeholder="ada@company.com" />
+        </div>
+        <Field formik={formik} name="subject" label="subject" optional placeholder="backend role / project / just saying hi" />
+        <Field
+          formik={formik}
+          as="textarea"
+          name="msg"
+          label="message"
+          rows={4}
+          placeholder="Tell me what you're building…"
+        />
+
+        {/* Honeypot: hidden from people, bots tend to fill it in */}
+        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>
+            Website
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" value={formik.values.website} onChange={formik.handleChange} />
+          </label>
+        </div>
+
+        {log.length > 0 && (
+          <div className="rounded-lg border border-line bg-bg/70 p-3 font-mono text-xs leading-6" role="status">
+            {log.map((l, i) => (
+              <p key={i} className={l.done ? (l.ok ? "text-accent" : "text-danger") : "text-muted"}>
+                {l.done ? (l.ok ? "✓ " : "✗ ") : "→ "}
+                {l.text}
+                {!l.done && <span className="text-accent"> ok</span>}
+              </p>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={formik.isSubmitting} className="btn btn-primary">
+            {formik.isSubmitting ? "executing…" : "execute ⏎"}
+          </button>
+          <span className="font-mono text-[11px] text-subtle">replies land in your inbox, usually within 24h</span>
+        </div>
+      </div>
+    </form>
+  );
+}
