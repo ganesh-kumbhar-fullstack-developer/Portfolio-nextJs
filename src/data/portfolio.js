@@ -58,73 +58,69 @@ export const experience = [
     period: "June 2026 – Present",
     current: true,
     location: "Pune, India",
-    stack: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "RabbitMQ", "WebSockets", "React", "MongoDB", "InfluxDB", "AWS"],
+    stack: ["Python", "FastAPI", "Django", "SQLAlchemy", "PostgreSQL", "RabbitMQ", "WebSockets", "Redis", "React", "InfluxDB", "AWS", "Docker"],
     highlights: [
       {
         title: "Monorepo consolidation",
-        text: "Consolidated 40+ repositories into a single monorepo for the SentrixAI intrusion platform (7,000+ panels), extracting shared pipeline logic and isolating panel-specific event processing.",
+        text: "Unified 40+ repositories into one modular monorepo for the SentrixAI intrusion platform serving 10,000+ panels, extracting shared pipeline logic and isolating panel-specific event processing using SOLID principles and design patterns.",
       },
       {
-        title: "Event pipeline",
-        text: "Built the Panel → AWS Receiver → PostgreSQL → Forwarder pipeline, splitting traffic into separate Event and Heartbeat RabbitMQ flows so critical alerts are never delayed by high-volume telemetry. Implemented the Heartbeat consumer that persists panel health to PostgreSQL.",
-      },
-      {
-        title: "Real-time alerting",
-        text: "Engineered the Event RMQ → Consumer → Event Manager flow that validates and classifies events and pushes fire, door and ATM alerts over WebSockets to a CMS used by 40+ operators.",
+        title: "Event pipeline & real-time alerting",
+        text: "Architected a distributed Panel → AWS Receiver → PostgreSQL → Forwarder pipeline with separate Event and Heartbeat RabbitMQ flows, Redis-backed cursor and heartbeat state, asynchronous processing and load-balanced consumers. Validated and classified fire, door and ATM alerts and delivered them over WebSockets to the CMS for 40+ operators.",
       },
       {
         title: "Admin portal & bulk import",
-        text: "Developed React, FastAPI and SQLAlchemy modules, including a 9-sheet Excel import/export pipeline with dropdown validation, preview, insert/upsert and atomic commits. Fixed camera de-duplication and false “updated” detection, and authored a 60-page technical document.",
+        text: "Delivered React, FastAPI and SQLAlchemy admin modules and a 9-sheet Excel bulk import/export pipeline with input validation, preview, insert/upsert and atomic transaction commits. Fixed camera de-duplication and authored a 60-page technical document covering architecture, validation rules and schema.",
       },
       {
         title: "Security & audit",
-        text: "Implemented MFA/OTP, password reset, account lockout, backend role/module authorization, VAPT fixes and InfluxDB-based CRUD audit logging.",
+        text: "Implemented secure API design including MFA/OTP, password reset, account lockout, backend RBAC, security hardening and VAPT remediation. Added InfluxDB-based CRUD audit logging.",
       },
       {
         title: "Licensing system",
-        text: "Extended the on-premise licensing service to support multiple application types (mobile and web) per license, with independent device/metric limits, a signed .lic payload with nested app scoping, endpoint-level enforcement and a catalog-driven React license form.",
+        text: "Extended the on-premise licensing service with modular object-oriented design to support multiple application types—mobile and web—per license, with independent device/metric limits, a signed .lic payload with nested app scoping, endpoint-level enforcement and a catalog-driven React license form.",
       },
       {
         title: "Health-alert reliability",
-        text: "Designed a redesign of the offline/restore alert worker with an explicit ONLINE/OFFLINE state machine, outage incident tracking with probable-cause classification, and idempotent alerts under concurrent workers, retries and out-of-order events.",
+        text: "Redesigned the offline/restore alert worker with an explicit ONLINE/OFFLINE state machine, outage incident tracking with probable-cause classification, and idempotent alerts with error handling under concurrent workers, retries and out-of-order events.",
       },
       {
-        title: "Large-scale data",
-        text: "Building a monthly per-organization image-count aggregation over a 900M+ document MongoDB collection, optimized to run on existing indexes.",
+        title: "AI-assisted engineering & automation",
+        text: "Use agentic AI coding tools including Claude Code, GitHub Copilot and OpenAI Codex for implementation, debugging, PR review and merge support. Test every change and automate documentation and releases with CI/CD.",
       },
     ],
   },
   {
     company: "SevenMentor Corporate Services",
-    role: "Full Stack Developer",
-    period: "Feb 2025 – May 2026",
+    role: "React Developer → Full Stack Developer",
+    period: "Oct 2024 – May 2026",
     current: false,
     location: "Pune, India",
-    stack: ["React", "Next.js", "Node.js", "Express.js", "MongoDB", "JWT", "NodeMailer"],
+    stack: ["React", "Next.js", "Redux Toolkit", "Node.js", "Express.js", "MongoDB", "Redis", "JWT", "NodeMailer"],
     highlights: [
       {
         title: "Platform delivery",
-        text: "Developed and maintained 5+ production MERN applications (CMS, LMS, Billing, Placement) serving 5,000+ active users.",
-      },
-      {
-        title: "API design",
-        text: "Designed and implemented RESTful APIs for efficient data flow while handling concurrent user requests.",
-      },
-      {
-        title: "Authentication & authorization",
-        text: "Implemented JWT-based authentication with role-based access control (RBAC) to protect APIs.",
-      },
-      {
-        title: "Email workflows",
-        text: "Integrated NodeMailer with OAuth2 to deliver account verification and password-reset flows.",
+        text: "Owned 5+ production MERN applications—including CMS, LMS, Billing and Placement platforms—serving 5,000+ active users from React interfaces and Node.js/Express REST APIs through MongoDB modeling and production maintenance.",
       },
       {
         title: "Performance",
-        text: "Improved application performance by 30–40% with server-side rendering (SSR) and rendering optimizations.",
+        text: "Improved application performance by 30–40% through API optimization, Redis server-side caching, server-side rendering (SSR) and optimized rendering.",
+      },
+      {
+        title: "API design & security",
+        text: "Designed modular RESTful APIs for concurrent requests with asynchronous processing, JWT authentication, RBAC and input validation.",
+      },
+      {
+        title: "Email workflows",
+        text: "Integrated NodeMailer with OAuth2 for account verification and password-reset emails.",
       },
       {
         title: "Reusable UI",
-        text: "Built reusable UI components shared across modules, cutting development time by nearly 25%.",
+        text: "Built reusable UI components shared across modules using OOP and design patterns, cutting development time by nearly 25%.",
+      },
+      {
+        title: "Website & CMS",
+        text: "As React Developer, built the SevenMentor website in React.js and Next.js with a custom CMS and billing integration for real-time content sync. Delivered a CMS that enabled admins to publish 10+ SEO-optimized pages without developer support.",
       },
     ],
   },
@@ -187,15 +183,19 @@ export const skillGroups = [
   { title: "Languages", items: ["Python", "JavaScript", "TypeScript", "SQL"] },
   {
     title: "Backend & Systems",
-    items: ["FastAPI", "Django", "Node.js", "Express.js", "REST APIs", "WebSockets", "RabbitMQ", "SQLAlchemy"],
+    items: ["FastAPI", "Django", "Node.js", "Express.js", "REST APIs", "WebSockets", "RabbitMQ", "SQLAlchemy", "Event-Driven Architecture", "Asynchronous Processing", "Redis", "Load Balancing", "Query Optimization"],
   },
   { title: "Frontend", items: ["React.js", "Next.js", "Redux Toolkit", "Tailwind CSS"] },
-  { title: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "InfluxDB"] },
+  { title: "Databases", items: ["PostgreSQL", "MySQL", "MongoDB", "InfluxDB", "Redis", "Indexing", "SQL/NoSQL Data Modeling"] },
   {
     title: "Cloud & Tools",
-    items: ["AWS (S3, EC2)", "Docker", "Git", "GitHub", "CI/CD", "Jest", "Postman", "Webpack"],
+    items: ["AWS (S3, EC2)", "Docker", "Linux", "Git", "GitHub", "CI/CD", "Jest", "Postman", "Webpack"],
   },
-  { title: "Security", items: ["JWT", "MFA / OTP", "RBAC", "Audit logging", "VAPT remediation"] },
+  {
+    title: "AI & Automation",
+    items: ["Agentic & AI-Assisted Coding", "Claude Code", "GitHub Copilot", "OpenAI Codex", "CI/CD Automation"],
+  },
+  { title: "Security", items: ["JWT", "MFA / OTP", "RBAC", "Audit logging", "Input validation", "Security hardening", "VAPT remediation"] },
 ];
 
 export const education = {
