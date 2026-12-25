@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Elevenlabs_MCP__creative_generate_image",
+      "mcp__claude_ai_Elevenlabs_MCP__creative_get_available_assets",
+      "mcp__claude_ai_Elevenlabs_MCP__creative_get_flow",
+      "mcp__claude_ai_Elevenlabs_MCP__creative_create_flow"
+    ]
+  }
+}

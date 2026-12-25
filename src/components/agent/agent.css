@@ -1,0 +1,1170 @@
+/* The aesthetic design. Three colours: blue, paper, ink. Two voices: heavy and light. */
+.pv,
+.pv-head,
+.pv-end {
+  --blue: #2438f5;
+  --paper: #f1f2ee;
+  --ink: #11131c;
+  font-family: var(--font-heavy), system-ui, sans-serif;
+}
+.pv {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 1.1vw, 1.4rem);
+  line-height: 1.5;
+  interpolate-size: allow-keywords;
+}
+.pv section[id] {
+  scroll-margin-top: 0;
+}
+html:has(.pv) body {
+  background: #f1f2ee;
+}
+html:has(.pv) button[aria-label^="Open terminal" i] {
+  display: none;
+}
+.pv ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.pv-open {
+  height: 330svh;
+}
+.pv-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* Where the blue field ends up once it has folded into a picture */
+  --t: 14svh;
+  --r: 61vw;
+  --b: 8svh;
+  --l: 4vw;
+}
+
+/* --m runs from 0 (full screen) to 1 (picture) */
+.pv-field {
+  position: absolute;
+  inset: 0;
+  background: var(--blue);
+  color: var(--paper);
+  clip-path: inset(calc(var(--t) * var(--m, 0)) calc(var(--r) * var(--m, 0)) calc(var(--b) * var(--m, 0)) calc(var(--l) * var(--m, 0)));
+}
+
+.pv-name {
+  position: absolute;
+  inset: 11svh 0 auto;
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.76;
+  text-align: center;
+  font-size: min(33.5vw, 62svh);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  /* Shrinks with the field, so the whole name still fits in the picture */
+  transform-origin: 50% 0;
+  transform: translate3d(calc(var(--x, 0) * -0.7vw - 28.5vw * var(--m, 0)), calc(var(--m, 0) * 6svh), 0) scale(calc(1 - 0.65 * var(--m, 0)));
+}
+.pv-letter {
+  display: inline-block;
+  animation: pv-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.12s + var(--i) * 0.055s);
+}
+@keyframes pv-rise {
+  from {
+    transform: translateY(70%);
+    opacity: 0;
+  }
+}
+
+.pv-portrait {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: min(78svh, 88vw);
+  aspect-ratio: 860 / 1140;
+  container-type: size;
+  user-select: none;
+  transform-origin: 50% 100%;
+  transform: translate3d(calc(-49% + var(--x, 0) * 0.9vw - 28.5vw * var(--m, 0)), calc(var(--b) * -1 * var(--m, 0)), 0) scale(calc(1 - 0.18 * var(--m, 0)));
+}
+.pv-portrait > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  animation: pv-in 1.3s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* A round window that follows the cursor and shows the robot inside.
+   --lx, --ly: its centre. --lo: how far open it is, 0 to 1. */
+.pv-lens,
+.pv-ring {
+  --size: calc(20cqw * var(--lo, 0));
+  position: absolute;
+  pointer-events: none;
+}
+.pv-lens {
+  visibility: var(--seen, hidden);
+  inset: 0;
+  mask-image: radial-gradient(circle var(--size) at var(--lx, 45%) var(--ly, 19%), #000 calc(100% - 1px), transparent);
+}
+.pv-lens img {
+  width: 100%;
+  height: 100%;
+}
+.pv-ring {
+  left: var(--lx, 45%);
+  top: var(--ly, 19%);
+  width: calc(2 * var(--size));
+  aspect-ratio: 1;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  outline: 1px solid var(--blue);
+  opacity: var(--lo, 0);
+  transform: translate(-50%, -50%);
+}
+@keyframes pv-in {
+  from {
+    transform: translateY(9%);
+    opacity: 0;
+  }
+}
+
+.pv-foot {
+  position: absolute;
+  inset: auto 4vw 5.5svh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  opacity: calc(1 - var(--m, 0) * 5);
+  animation: pv-in 1s 0.75s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.pv-line {
+  max-width: 6.2em;
+  margin: 0;
+  font-family: var(--font-light), Georgia, serif;
+  font-size: clamp(2rem, 4.1vw, 4.2rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.pv-line em {
+  font-style: italic;
+}
+.pv-side {
+  width: 17.5rem;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.pv-side p {
+  margin: 0 0 1.4rem;
+}
+.pv-button {
+  display: inline-block;
+  padding: 0.9rem 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.pv-button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pv-statement {
+  position: absolute;
+  inset: 14svh 4vw 8svh 45vw;
+  display: grid;
+  align-content: center;
+  gap: 0.16em;
+  margin: 0;
+  font-size: min(5.6vw, 11svh);
+  font-weight: 750;
+  font-stretch: 72%;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  word-spacing: 0.06em;
+  text-wrap: balance;
+  opacity: calc((var(--m, 0) - 0.75) * 5);
+}
+.pv-second {
+  color: var(--blue);
+  font-family: var(--font-light), Georgia, serif;
+  font-size: 0.93em;
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  word-spacing: 0;
+}
+
+/* Upright screens: the picture folds upwards and the words come in below it */
+@media (max-aspect-ratio: 4 / 5) {
+  .pv-stage {
+    --t: 9svh;
+    --r: 5vw;
+    --b: 50svh;
+    --l: 5vw;
+  }
+  .pv-name {
+    top: 11svh;
+    font-size: 33.2vw;
+    transform: translate3d(0, 0, 0) scale(calc(1 - 0.14 * var(--m, 0)));
+  }
+  .pv-portrait {
+    height: min(72svh, 152vw);
+    bottom: 12svh;
+    transform: translate3d(-49%, calc(12svh - max(12svh, 50svh * var(--m, 0))), 0) scale(calc(1 - 0.5 * var(--m, 0)));
+  }
+  .pv-foot {
+    opacity: calc(1 - var(--m, 0) * 3.1);
+    inset: auto 0 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+    padding: 1.4rem 5vw 1.6rem;
+    background: var(--blue);
+  }
+  .pv-line {
+    max-width: none;
+    font-size: clamp(1.9rem, 9.4vw, 3.4rem);
+  }
+  .pv-side {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: auto;
+    font-size: 0.875rem;
+  }
+  .pv-side p {
+    margin: 0;
+  }
+  .pv-button {
+    flex: none;
+    padding: 0.8rem 1.1rem;
+  }
+  .pv-statement {
+    inset: 53svh 5vw 3svh;
+    align-content: start;
+    font-size: min(11.4vw, 6.1svh);
+  }
+}
+
+/* ---------- Menu ---------- */
+.pv-head {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 4vw;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--paper);
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Out of the way while reading on, back as soon as you scroll up */
+.pv-head.is-away:not(:focus-within, .is-open) {
+  transform: translateY(-110%);
+}
+.pv-head > * {
+  pointer-events: auto;
+}
+.pv-head > nav:not(.pv-menu) {
+  display: flex;
+  align-items: baseline;
+  gap: 2rem;
+}
+.pv-head[data-on="light"] {
+  color: var(--ink);
+}
+/* Over the opening, each word turns dark the moment the blue edge has passed it */
+.pv-head[data-on="mix"] :is(a, button):not(.pv-menu *) {
+  --at: 0.28;
+  color: color-mix(in srgb, var(--ink) clamp(0%, calc((var(--m, 0) - var(--at)) * 9000%), 100%), var(--paper));
+}
+@media (min-aspect-ratio: 4 / 5) and (min-width: 900px) {
+  .pv-head[data-on="mix"] .pv-switch {
+    --at: 0.105;
+  }
+  .pv-head[data-on="mix"] a:nth-last-of-type(1) {
+    --at: 0.21;
+  }
+}
+.pv-head.is-plain {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv-head :is(a, button),
+.pv-end :is(a, button),
+.pv-links a {
+  cursor: pointer;
+  text-decoration: underline transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
+}
+.pv-head :is(a, button):hover,
+.pv-end :is(a, button):hover,
+.pv-links a:hover {
+  text-decoration-color: currentColor;
+}
+.pv-head svg,
+.pv-end svg {
+  display: none;
+}
+.pv-menu-button {
+  display: none;
+}
+.pv-menu {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  align-content: center;
+  padding: 5rem 5vw 2rem;
+  background: var(--blue);
+  color: var(--paper);
+  font-size: min(15vw, 11svh);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.pv-head.is-open {
+  color: var(--paper) !important;
+}
+.pv-head.is-open :is(a, button) {
+  color: var(--paper) !important;
+}
+
+/* ---------- Shared pieces ---------- */
+.pv-huge,
+.pv-both h2:not(.pv-second),
+.pv-job h2,
+.pv-hello h2,
+.pv-home h2 {
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.pv-soft {
+  font-family: var(--font-light), Georgia, serif;
+  font-size: clamp(1.6rem, 2.5vw, 2.6rem);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+.pv-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.6rem;
+  font-weight: 600;
+}
+.pv-links a {
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+}
+
+/* Moving pieces get their own layer, but only while their section is near the screen */
+.is-near :is(.pv-name, .pv-portrait, .pv-front, .pv-back, .pv-bar p, .pv-off-frame, .pv-off-frame img, .pv-shot img),
+.pv-hello.is-near img,
+.is-near .pv-hello img {
+  will-change: transform;
+}
+
+/* ---------- Front end, back end ---------- */
+.pv-both {
+  height: 230svh;
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv-both-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  /* 0 to 1 over the first two thirds of the way */
+  --a: clamp(0, var(--p, 0) * 1.6, 1);
+}
+.pv-both-stage img {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+}
+.pv-front {
+  left: 5vw;
+  height: 88svh;
+  transform: translate3d(calc((1 - var(--a)) * 12vw), 0, 0);
+}
+/* You start behind their shoulder, then they step aside */
+.pv-back {
+  right: 0;
+  height: 100svh;
+  transform-origin: 100% 100%;
+  transform: scale(calc(1.9 - 0.9 * var(--a)));
+}
+.pv-both-words {
+  position: absolute;
+  inset: 0 auto 0 calc(5vw + 40svh);
+  width: calc(95vw - 40svh - 55svh);
+  display: grid;
+  align-content: center;
+  opacity: calc((var(--a) - 0.45) * 2.4);
+}
+.pv-both-words h2 {
+  font-size: min(7.6vw, 17svh);
+}
+.pv-both-words h2.pv-second {
+  margin-top: 2.5rem;
+  color: #a9b3ff;
+  font-size: min(7vw, 16svh);
+  line-height: 0.9;
+}
+.pv-both-words p {
+  max-width: 25rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Numbers ---------- */
+.pv-numbers {
+  padding: 22svh 4vw 18svh;
+}
+.pv-number {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 4vw;
+  padding: 1.4rem 0 1rem;
+  border-bottom: 2px solid var(--ink);
+  overflow: hidden;
+}
+.pv-number dd {
+  order: -1;
+  color: var(--blue);
+  font-size: min(21vw, 19rem);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  /* Slides in along its line, and is home by the middle of the screen */
+  transform: translate3d(calc(clamp(0, 1 - var(--p, 1) * 3.6, 1) * -60%), 0, 0);
+}
+.pv-number:nth-child(even) dd {
+  color: var(--ink);
+}
+.pv-number dt {
+  padding-bottom: 0.3rem;
+  font-family: var(--font-light), Georgia, serif;
+  font-size: clamp(1.35rem, 2.7vw, 2.9rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- The journey of an alarm ---------- */
+.pv-work {
+  background: var(--blue);
+  color: var(--paper);
+}
+.pv-work-stage {
+  position: relative;
+  padding: 18svh 5vw 0;
+  overflow: hidden;
+}
+.pv-intro .pv-huge {
+  font-size: 24vw;
+}
+.pv-intro .pv-soft {
+  margin-top: 1.5rem;
+}
+.pv-case {
+  padding-top: 7rem;
+}
+.pv-case h3 {
+  font-size: clamp(3rem, 14vw, 7rem);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.pv-stops {
+  position: relative;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-stops li {
+  position: relative;
+  padding: 0.55rem 0 0.55rem 2rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  opacity: 0.6;
+  transition: opacity 0.3s;
+}
+.pv-stops li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--blue);
+  transform: translateY(-50%);
+  transition:
+    background 0.3s,
+    scale 0.4s cubic-bezier(0.2, 2.4, 0.4, 1);
+}
+.pv-stops li.is-lit {
+  opacity: 1;
+}
+.pv-stops li.is-lit::before {
+  background: var(--paper);
+  scale: 1.35;
+}
+.pv-stops li + li::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: calc(50% + 7px);
+  height: calc(100% - 14px);
+  border-left: 2px solid var(--paper);
+}
+.pv-case-words {
+  display: grid;
+  gap: 1.4rem;
+}
+.pv-impact {
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.pv-arrived {
+  position: relative;
+  margin-top: 7rem;
+}
+.pv-arrived .pv-huge {
+  font-size: 42vw;
+}
+.pv-arrived img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin-top: -14vw;
+}
+@media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .pv-work {
+    height: 560vh;
+  }
+  .pv-work-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding: 0;
+    --line: 50svh;
+  }
+  /* The signal stays in the middle of the screen; the systems travel past it */
+  .pv-wire {
+    position: absolute;
+    top: var(--line);
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--paper) 50%, rgb(241 242 238 / 0.35) 50%);
+  }
+  .pv-wire::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px;
+    border-radius: 50%;
+    background: var(--paper);
+    animation: pv-beat 1.4s ease-out infinite;
+  }
+  @keyframes pv-beat {
+    from {
+      box-shadow: 0 0 0 0 rgb(241 242 238 / 0.55);
+    }
+    to {
+      box-shadow: 0 0 0 34px rgb(241 242 238 / 0);
+    }
+  }
+  .pv-strip {
+    position: absolute;
+    inset: 0 auto 0 0;
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .pv-intro {
+    width: 100vw;
+    padding: 0 0 0 4vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: calc(100svh - var(--line) + 3svh);
+  }
+  .pv-intro .pv-huge {
+    font-size: min(10.5vw, 32svh);
+    white-space: nowrap;
+  }
+  .pv-intro .pv-soft {
+    position: absolute;
+    top: calc(var(--line) + 5svh);
+    max-width: 17em;
+    margin: 0;
+  }
+  .pv-case {
+    position: relative;
+    width: 96vw;
+    padding: 0 8vw 0 0;
+  }
+  .pv-case h3 {
+    position: absolute;
+    bottom: calc(100svh - var(--line) + 11svh);
+    max-width: 9.5em;
+    font-size: min(8vw, 15.5svh);
+  }
+  .pv-stops {
+    position: absolute;
+    top: var(--line);
+    left: 0;
+    right: 8vw;
+    display: flex;
+    margin: 0;
+  }
+  .pv-stops li {
+    flex: 1;
+    padding: 1.9rem 1rem 0 0;
+    font-size: clamp(1rem, 1.35vw, 1.4rem);
+    line-height: 1.15;
+  }
+  .pv-stops li::before {
+    top: 1px;
+    left: -8px;
+    width: 16px;
+    height: 16px;
+  }
+  .pv-stops li + li::after {
+    display: none;
+  }
+  .pv-case-words {
+    position: absolute;
+    top: calc(var(--line) + 15svh);
+    left: 0;
+    right: 8vw;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 5vw;
+  }
+  .pv-arrived {
+    width: 96vw;
+    margin: 0;
+  }
+  .pv-arrived .pv-huge {
+    position: absolute;
+    left: 0;
+    top: 16svh;
+    font-size: min(36vw, 74svh);
+  }
+  .pv-arrived img {
+    position: absolute;
+    right: 3vw;
+    bottom: 0;
+    width: auto;
+    height: 94svh;
+    max-width: none;
+    margin: 0;
+  }
+}
+
+/* ---------- Experience ---------- */
+.pv-jobs {
+  padding: 20svh 4vw 10svh;
+}
+.pv-job {
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 14svh;
+}
+.pv-job header {
+  align-self: start;
+}
+.pv-job h2 {
+  margin-bottom: 1.2rem;
+  font-size: clamp(3.4rem, 6.6vw, 7.5rem);
+  text-wrap: balance;
+}
+.pv-job header p + p {
+  margin-top: 1rem;
+}
+.pv-job details {
+  border-bottom: 2px solid var(--ink);
+}
+.pv-job summary {
+  padding: 1rem 0;
+  font-size: clamp(1.7rem, 3.1vw, 3.2rem);
+  font-weight: 750;
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pv-job summary::-webkit-details-marker {
+  display: none;
+}
+.pv-job summary:hover,
+.pv-job details[open] summary {
+  padding-left: 1.2rem;
+  color: var(--blue);
+}
+.pv-job details p {
+  max-width: 40rem;
+  padding: 0 0 1.6rem 1.2rem;
+}
+.pv-job details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    content-visibility 0.35s allow-discrete;
+}
+.pv-job details[open]::details-content {
+  height: auto;
+}
+
+/* ---------- Offline ---------- */
+.pv-off {
+  height: 240svh;
+  background: #e8ecf0;
+}
+.pv-off-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  --w: max(100vw, 133.34svh);
+  --sky: calc((100svh - var(--w) * 0.75) * 0.72); /* top edge of the picture */
+  --rise: clamp(0, 1 - var(--p, 1) * 1.7, 1);
+}
+.pv-off-frame {
+  position: absolute;
+  left: 0;
+  top: var(--sky);
+  width: var(--w);
+  transform-origin: 33.5% 40%;
+  transform: scale(calc(1.14 - 0.14 * var(--p, 1)));
+}
+.pv-off-frame img {
+  width: 100%;
+  height: auto;
+}
+/* Stands behind the ridge: the front layer (hills and person) covers its foot */
+.pv-off-word {
+  position: absolute;
+  inset: calc(var(--sky) + var(--w) * 0.424) 0 auto;
+  color: var(--blue);
+  font-size: min(31.5vw, 62svh);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  transform: translate3d(0, calc(-90% + var(--rise) * 95%), 0);
+}
+/* Mist drifting between the word and the hills */
+.pv-fog {
+  position: absolute;
+  left: -30vw;
+  right: -30vw;
+  top: calc(var(--sky) + var(--w) * 0.31);
+  height: calc(var(--w) * 0.2);
+  background:
+    radial-gradient(38% 44% at 22% 50%, rgb(232 237 244 / 0.85), transparent),
+    radial-gradient(30% 38% at 52% 56%, rgb(232 237 244 / 0.7), transparent),
+    radial-gradient(40% 48% at 82% 50%, rgb(232 237 244 / 0.95), transparent);
+  animation: pv-drift 22s ease-in-out infinite alternate;
+}
+@keyframes pv-drift {
+  from {
+    transform: translate3d(-9vw, 0, 0);
+  }
+  to {
+    transform: translate3d(11vw, 0, 0);
+  }
+}
+.pv-off-line {
+  position: absolute;
+  right: 4vw;
+  bottom: 7svh;
+  max-width: 8.5em;
+  color: var(--paper);
+  font-family: var(--font-light), Georgia, serif;
+  font-size: clamp(2rem, 4.1vw, 4.2rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  opacity: calc((var(--p, 1) - 0.5) * 4);
+}
+
+/* ---------- Skills ---------- */
+.pv-lift {
+  overflow: clip;
+  padding-top: 17svh;
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv-lift > h2 {
+  padding: 0 4vw;
+  font-size: min(18.2vw, 24rem);
+}
+.pv-lift-stage {
+  position: relative;
+  margin-top: 5vw;
+  --h: min(max(92svh, 44rem), 62vw);
+  --bar: clamp(4.5rem, 9vw, 9.5rem);
+  padding-top: calc(var(--bar) * 0.72);
+}
+.pv-bar {
+  position: absolute;
+  top: 0;
+  left: -2vw;
+  right: -2vw;
+  height: var(--bar);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--blue);
+}
+.pv-bar p {
+  display: flex;
+  gap: 0.5em;
+  font-size: calc(var(--bar) * 0.86);
+  font-weight: 800;
+  font-stretch: 62%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate3d(calc(var(--p, 0) * -45%), 0, 0);
+}
+.pv-lift-stage > img {
+  position: relative;
+  display: block;
+  width: auto;
+  height: var(--h);
+  max-width: none;
+  margin: 0 auto;
+}
+.pv-skills {
+  position: absolute;
+  inset: calc(var(--bar) + 5vw) 4vw 3vw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  align-content: space-between;
+  justify-content: space-between;
+  column-gap: calc(var(--h) * 0.6 + 4vw);
+}
+.pv-skills h3 {
+  font-size: clamp(1.4rem, 2vw, 2.1rem);
+  font-weight: 750;
+  font-stretch: 72%;
+  line-height: 1.1;
+}
+.pv-skills p {
+  margin-top: 0.3rem;
+  color: #c4c8d8;
+  line-height: 1.4;
+}
+
+/* ---------- Project, education ---------- */
+.pv-more {
+  padding: 18svh 4vw 16svh;
+}
+.pv-home {
+  display: grid;
+  gap: 2rem;
+}
+.pv-shot {
+  display: block;
+  perspective: 1600px;
+}
+.pv-shot img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 3rem 5rem -2.5rem rgb(17 19 28 / 0.55);
+  /* Lies back at first and stands up as you reach it */
+  transform: rotateX(calc(clamp(0, 1 - var(--p, 1) * 2.1, 1) * 48deg)) rotateY(calc(clamp(0, 1 - var(--p, 1) * 2.1, 1) * -16deg));
+}
+.pv-home h2 {
+  margin-bottom: 1.2rem;
+  font-size: clamp(4rem, 8vw, 9rem);
+}
+.pv-home .pv-links {
+  margin-top: 1.4rem;
+  color: var(--blue);
+}
+.pv-study {
+  display: grid;
+  gap: 3.5rem;
+  margin-top: 18svh;
+}
+.pv-study h2 {
+  margin-bottom: 1.2rem;
+  font-size: clamp(2rem, 3.1vw, 3.2rem);
+  font-weight: 750;
+  font-stretch: 72%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.pv-study p + p {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+.pv-study li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.15rem;
+  transition:
+    color 0.2s,
+    padding 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pv-study li a:hover {
+  padding-left: 1.2rem;
+  color: var(--blue);
+}
+.pv-study li span:first-child {
+  font-weight: 650;
+}
+.pv-study li span:last-child {
+  white-space: nowrap;
+}
+
+/* ---------- Contact ---------- */
+.pv-contact {
+  overflow: clip;
+  background: var(--blue);
+  color: var(--paper);
+}
+.pv-hello {
+  position: relative;
+  height: min(120svh, 84vw);
+}
+.pv-hello h2 {
+  position: absolute;
+  inset: 8.5% 0 auto;
+  font-size: min(26.5vw, 38svh);
+  text-align: center;
+  white-space: nowrap;
+}
+.pv-hello img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: 75%;
+  max-width: none;
+  transform: translate3d(-53%, calc((1 - clamp(0, var(--p, 1) * 2, 1)) * 30%), 0);
+}
+.pv-desk {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+  padding: 12svh 4vw;
+  background: var(--paper);
+  color: var(--ink);
+}
+.pv-desk .pv-soft {
+  max-width: 11em;
+  margin-bottom: 2rem;
+  font-size: clamp(2rem, 4.1vw, 4.2rem);
+  line-height: 1;
+}
+.pv-desk .pv-links {
+  flex-direction: column;
+  font-size: 1.15rem;
+}
+
+.pv-end {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  padding: 2rem 4vw;
+  background: var(--ink);
+  color: var(--paper);
+}
+.pv-end p {
+  margin-right: auto;
+}
+
+@media (min-width: 900px) {
+  .pv-job {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 5vw;
+  }
+  .pv-job header {
+    position: sticky;
+    top: 16svh;
+  }
+  .pv-home {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 4vw;
+  }
+  .pv-study {
+    grid-template-columns: 1fr 1fr;
+    gap: 6vw;
+  }
+  .pv-desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 6vw;
+  }
+}
+
+@media (max-width: 899px) {
+  .pv-only-wide {
+    display: none;
+  }
+  .pv-menu-button {
+    display: inline;
+  }
+  .pv-head {
+    padding-inline: 5vw;
+  }
+  .pv-head > nav:not(.pv-menu) {
+    gap: 1.3rem;
+  }
+  .pv-lift > h2 {
+    font-size: 25vw;
+  }
+  .pv-lift-stage {
+    --h: 122vw;
+  }
+  .pv-lift-stage > img {
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+  .pv-numbers,
+  .pv-jobs,
+  .pv-more,
+  .pv-desk,
+  .pv-end,
+  .pv-lift > h2 {
+    padding-inline: 5vw;
+  }
+  .pv-skills {
+    position: relative;
+    inset: auto;
+    grid-template: none;
+    grid-auto-flow: row;
+    gap: 1.6rem;
+    padding: 2.5rem 5vw 4rem;
+    background: var(--ink);
+  }
+}
+
+/* Upright screens: words above, the two of them below */
+@media (max-aspect-ratio: 1 / 1) {
+  .pv-both-words {
+    inset: 12svh 5vw auto;
+    width: auto;
+  }
+  .pv-both-words h2 {
+    font-size: min(17vw, 9.5svh);
+  }
+  .pv-both-words h2.pv-second {
+    margin-top: 1.2rem;
+    font-size: min(16vw, 9svh);
+  }
+  .pv-both-words p {
+    margin-top: 0.5rem;
+    line-height: 1.4;
+  }
+  .pv-front {
+    left: 2vw;
+    height: min(48svh, 118vw);
+    transform: none;
+  }
+  .pv-back {
+    height: min(46svh, 112vw);
+    right: -6vw;
+  }
+  /* Keep the person in the middle of the picture */
+  .pv-off-frame {
+    left: calc(50vw - var(--w) * 0.335);
+  }
+  /* Too narrow to read past the shoulders, so it climbs on until it is overhead */
+  .pv-off-word {
+    top: 34svh;
+    font-size: 32vw;
+    transform: translate3d(0, calc(-90% + var(--rise) * 29svh), 0);
+  }
+  .pv-fog {
+    top: 44svh;
+    height: 16svh;
+  }
+  .pv-off-line {
+    left: 5vw;
+  }
+  .pv-hello {
+    height: 132vw;
+  }
+  .pv-hello h2 {
+    font-size: 25.4vw;
+  }
+  .pv-hello img {
+    height: 77%;
+  }
+}
+
+@media (max-aspect-ratio: 1 / 1) and (max-height: 640px) {
+  .pv-both-words {
+    top: 7svh;
+    font-size: 0.95rem;
+  }
+  .pv-front {
+    height: 40svh;
+  }
+  .pv-back {
+    height: 38svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv *,
+  .pv-wire::after,
+  .pv {
+    animation: none !important;
+  }
+}

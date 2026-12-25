@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
+import { useLook } from "@/lib/look";
 import Terminal from "./Terminal.jsx";
 
 const isTypingTarget = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
@@ -9,6 +10,7 @@ const isTypingTarget = (el) => el && (el.tagName === "INPUT" || el.tagName === "
 export default function TerminalLauncher() {
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
+  const crazy = useLook() === "crazy";
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function TerminalLauncher() {
         onClick={() => setOpen(true)}
         aria-label="Open terminal (shortcut: ~)"
         className={`fixed bottom-5 left-5 z-40 hidden sm:inline-flex items-center gap-2 rounded-lg border border-accent/40 bg-surface/90 px-3 py-2.5 font-mono text-xs text-accent shadow-[0_0_24px_-6px_rgb(61_252_154/0.6)] backdrop-blur transition-all duration-300 hover:bg-accent hover:text-bg ${
-          visible && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
+          crazy && visible && !open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
         <span className="font-bold">&gt;_</span>
