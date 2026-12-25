@@ -1,5 +1,5 @@
 import { ArrowLeft, FileText } from "lucide-react";
-import Link from "next/link";
+import HomeLink from "@/components/look/HomeLink.jsx";
 
 export default function TermsOfService() {
   const sections = [
@@ -122,13 +122,12 @@ export default function TermsOfService() {
         {/* Header */}
         <div className="sticky top-14 z-20 border-b border-line bg-bg/85 backdrop-blur-md">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-            <Link
-              href="/"
+            <HomeLink
               className="flex items-center gap-2 text-accent hover:text-ink font-mono text-sm transition"
             >
               <ArrowLeft size={20} />
               <span>Back to Home</span>
-            </Link>
+            </HomeLink>
           </div>
         </div>
 

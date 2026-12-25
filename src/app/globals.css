@@ -376,3 +376,65 @@ html {
     transform: none;
   }
 }
+
+/* ============================================================
+   Agent — the aesthetic design (/agent). The page itself is styled in components/agent/agent.css.
+   Remaps the tokens above, so shared pieces (terminal, toasts, legal pages) follow along.
+   ============================================================ */
+html[data-look="agent"] {
+  --color-bg: #11131c;
+  --color-surface: #191c29;
+  --color-surface-2: #222637;
+  --color-line: #2d3247;
+  --color-line-2: #464d6b;
+  --color-ink: #f1f2ee;
+  --color-muted: #b6bac9;
+  --color-subtle: #8d93a8;
+  --color-accent: #93a0ff;
+  --color-accent-dim: #2438f5;
+  --color-cyan: #b9c2ff;
+  --color-amber: #ffb08a;
+  --color-danger: #ff8f8f;
+  --color-violet: #cfc6ff;
+  --font-inter: var(--font-heavy);
+  scrollbar-color: #7d87c9 transparent;
+}
+
+html[data-look="agent"] ::selection {
+  background: rgb(147 160 255 / 0.35);
+}
+
+html[data-look="agent"]::-webkit-scrollbar-thumb,
+html[data-look="agent"] ::-webkit-scrollbar-thumb {
+  background: #7d87c9;
+}
+
+/* Legal and 404 pages are shared; give their headings this design's typeface */
+html[data-look="agent"] :is(h1, h2, h3).font-mono {
+  font-family: var(--font-heavy), system-ui, sans-serif;
+}
+
+/* Before hydration, legal pages still hold the crazy header; don't flash it */
+html[data-look="agent"] .chrome-crazy,
+html[data-look="agent"] .glow {
+  text-shadow: none;
+}
+html[data-look="agent"] .chrome-crazy {
+  visibility: hidden;
+}
+
+/* Veil that covers the page while the two designs change places */
+html::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: var(--color-bg);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+html[data-switching]::after {
+  opacity: 1;
+}

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import LookSwitch from "@/components/look/LookSwitch.jsx";
 import { navItems, RESUME_PATH } from "@/data/portfolio";
 
 const isTypingTarget = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
@@ -23,7 +24,7 @@ function Clock() {
 export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const isHome = pathname === "/";
+  const isHome = pathname === "/crazy";
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -58,7 +59,7 @@ export default function Navbar() {
       if (!Number.isInteger(n) || n < 1 || n > navItems.length) return;
       const id = navItems[n - 1].id;
       if (isHome) document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-      else router.push(`/#${id}`);
+      else router.push(`/crazy#${id}`);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -78,7 +79,7 @@ export default function Navbar() {
       }`}
     >
       <div className="container-page flex h-14 items-center gap-4">
-        <Link href="/#home" onClick={() => setOpen(false)} className="group flex items-center gap-2 text-sm" aria-label="Ganesh Kumbhar – home">
+        <Link href="/crazy#home" onClick={() => setOpen(false)} className="group flex items-center gap-2 text-sm" aria-label="Ganesh Kumbhar – home">
           <span className="rounded bg-accent px-1.5 py-0.5 font-bold text-bg">gk</span>
           <span className="text-muted transition-colors group-hover:text-ink">
             ~/ganesh<span className="cursor !h-[0.9em] !w-[0.45em]" aria-hidden />
@@ -91,7 +92,7 @@ export default function Navbar() {
             return (
               <Link
                 key={id}
-                href={`/#${id}`}
+                href={`/crazy#${id}`}
                 aria-current={isActive ? "true" : undefined}
                 className={`rounded px-2.5 py-1.5 transition-colors ${
                   isActive ? "bg-accent/12 text-accent" : "text-muted hover:text-ink"
@@ -110,6 +111,10 @@ export default function Navbar() {
             <span className="live-dot" aria-hidden />
             <Clock />
           </span>
+          <LookSwitch
+            to="agent"
+            className="rounded border border-line-2 px-2.5 py-1.5 text-ink transition-colors hover:border-cyan hover:text-cyan"
+          />
           <a
             href={RESUME_PATH}
             download
@@ -136,7 +141,7 @@ export default function Navbar() {
             {navItems.map(({ id, label }, i) => (
               <li key={id}>
                 <Link
-                  href={`/#${id}`}
+                  href={`/crazy#${id}`}
                   onClick={() => setOpen(false)}
                   className={`block rounded px-3 py-3 text-sm ${active === id ? "bg-accent/12 text-accent" : "text-muted"}`}
                 >

@@ -35,6 +35,11 @@ const nextConfig = {
     optimizeCss: true,
   },
 
+  // The aesthetic design used to live at /agent before it became the main page
+  async redirects() {
+    return [{ source: '/agent', destination: '/', permanent: false }];
+  },
+
   // Configure headers for better caching
   async headers() {
     return [

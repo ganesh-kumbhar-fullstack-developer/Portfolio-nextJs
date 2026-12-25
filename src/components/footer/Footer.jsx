@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LookSwitch from "@/components/look/LookSwitch.jsx";
 import { profile, socials, navItems } from "@/data/portfolio";
 
 export default function Footer() {
@@ -29,7 +30,7 @@ export default function Footer() {
               <ul className="space-y-2">
                 {navItems.map(({ id, label }, i) => (
                   <li key={id}>
-                    <Link href={`/#${id}`} className="text-muted transition-colors hover:text-accent">
+                    <Link href={`/crazy#${id}`} className="text-muted transition-colors hover:text-accent">
                       <span className="text-subtle">{i + 1}</span> {label.toLowerCase()}
                     </Link>
                   </li>
@@ -59,7 +60,8 @@ export default function Footer() {
             tip: press <kbd className="rounded border border-line-2 px-1">1</kbd>–<kbd className="rounded border border-line-2 px-1">6</kbd> to
             jump · <kbd className="rounded border border-line-2 px-1">~</kbd> for terminal
           </p>
-          <div className="flex gap-4">
+          <div className="flex items-center gap-4">
+            <LookSwitch to="agent" className="hover:text-ink" />
             <Link href="/privacy-policy" className="hover:text-ink">
               privacy
             </Link>

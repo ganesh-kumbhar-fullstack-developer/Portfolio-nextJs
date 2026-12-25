@@ -1,3 +1,4 @@
+import { switchLook } from "@/lib/look";
 import {
   profile,
   experience,
@@ -14,17 +15,6 @@ const C = ({ children }) => <span className="text-cyan">{children}</span>;
 const Y = ({ children }) => <span className="text-amber">{children}</span>;
 const M = ({ children }) => <span className="text-muted">{children}</span>;
 
-const FILES = {
-  "about.txt": "about",
-  "experience.log": "experience",
-  "projects/": "work",
-  "skills.json": "skills",
-  "education.txt": "education",
-  "certs/": "certs",
-  "contact.sh": "contact",
-  "resume.pdf": "resume",
-};
-
 const SECTIONS = ["home", "about", "experience", "work", "skills", "education", "contact"];
 
 export const HELP = [
@@ -38,24 +28,27 @@ export const HELP = [
   ["contact", "ways to reach me"],
   ["resume", "download my resume"],
   ["neofetch", "system info"],
-  ["cd <section>", "jump to a section"],
-  ["ls / cat <file>", "browse files"],
+  ["open <section>", "jump to a section"],
+  ["theme", "switch between crazy and aesthetic"],
   ["sudo hire-me", "you know you want to"],
-  ["clear", "clear the screen"],
 ];
 
-export const COMMAND_NAMES = [
-  ...HELP.map(([c]) => c.split(" ")[0]),
-  "github",
-  "linkedin",
-  "socials",
-  "date",
-  "echo",
-  "history",
-  "exit",
+const LINUX_HELP = [
+  ["files", "ls cd pwd cat touch mkdir cp mv rm ln find tree stat chmod du tar gzip"],
+  ["edit", "nano vim, or echo hi > file"],
+  ["text", "grep sed awk sort uniq cut tr head tail wc diff jq xargs"],
+  ["system", "ps top df free uname uptime id env history date cal bc"],
+  ["shell", "pipes | redirects > >> && || variables loops functions aliases *.txt"],
 ];
 
-export const FILE_NAMES = Object.keys(FILES);
+export const COMMAND_NAMES = [...HELP.map(([c]) => c.split(" ")[0]), "github", "linkedin", "socials"];
+
+/** Page section a word refers to, or null. */
+export function sectionId(word) {
+  const target = word.replace(/^[~/.]+/, "").replace(/\/$/, "").toLowerCase();
+  const id = target === "projects" ? "work" : target === "exp" ? "experience" : target;
+  return SECTIONS.includes(id) ? id : null;
+}
 
 function list(items) {
   return (
@@ -68,30 +61,41 @@ function list(items) {
 }
 
 /**
- * Runs a command line. Returns output (ReactNode | null) and optional side effects
- * through `ctx` ({ clear, navigate, history, exit }).
+ * Styled portfolio commands. Returns a ReactNode, null (handled, nothing to print) or
+ * undefined when the line should go to the real shell instead.
+ * `ctx`: { navigate, exit, close }.
  */
-export function run(input, ctx) {
-  const raw = input.trim();
-  if (!raw) return null;
-  const [cmd, ...args] = raw.split(/\s+/);
+export function runPortfolioCommand(input, ctx) {
+  const [cmd, ...args] = input.trim().split(/\s+/);
   const arg = args.join(" ");
+  const name = cmd.toLowerCase();
+  if (args.length && !["open", "theme"].includes(name) && !(name === "sudo" && /^hire(-?me)?$/i.test(arg))) return undefined;
 
-  switch (cmd.toLowerCase()) {
+  switch (name) {
     case "help":
       return (
-        <div>
-          <p className="mb-1">
-            <M>available commands:</M>
-          </p>
-          <div className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4">
-            {HELP.map(([c, d]) => (
-              <div key={c} className="contents">
-                <A>{c}</A>
-                <M>{d}</M>
+        <div className="space-y-3">
+          {[
+            ["about me:", HELP],
+            ["linux (man <command> for details):", LINUX_HELP],
+          ].map(([title, rows]) => (
+            <div key={title}>
+              <p className="mb-1">
+                <M>{title}</M>
+              </p>
+              <div className="grid grid-cols-[minmax(5rem,auto)_1fr] gap-x-4">
+                {rows.map(([c, d]) => (
+                  <div key={c} className="contents">
+                    <A>{c}</A>
+                    <M>{d}</M>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+          <p>
+            <M>edit anything you like: files live in this tab only, and a refresh resets them.</M>
+          </p>
         </div>
       );
 
@@ -188,7 +192,7 @@ export function run(input, ctx) {
       ]);
 
     case "socials":
-      return run("contact", ctx);
+      return runPortfolioCommand("contact", ctx);
 
     case "github":
     case "linkedin": {
@@ -241,64 +245,39 @@ export function run(input, ctx) {
         </div>
       );
 
-    case "ls":
-      return (
-        <p className="flex flex-wrap gap-x-5">
-          {FILE_NAMES.map((f) => (f.endsWith("/") ? <C key={f}>{f}</C> : <span key={f}>{f}</span>))}
-        </p>
-      );
-
-    case "cat": {
-      if (!arg) return <M>usage: cat &lt;file&gt; — try `ls`</M>;
-      const target = FILES[arg] ?? FILES[`${arg}/`];
-      if (!target) return <span className="text-danger">cat: {arg}: No such file or directory</span>;
-      return run(target, ctx);
+    case "open": {
+      if (!arg) return <M>usage: open &lt;section&gt; — {SECTIONS.join(", ")}</M>;
+      const id = sectionId(arg);
+      if (!id) return <span className="text-danger">open: no such section: {arg}. try: {SECTIONS.join(", ")}</span>;
+      ctx.navigate(id);
+      return <M>→ {id}</M>;
     }
 
-    case "cd":
-    case "open": {
-      const target = arg.replace(/^[~/.]+/, "").replace(/\/$/, "").toLowerCase() || "home";
-      const id = target === "projects" ? "work" : target === "exp" ? "experience" : target;
-      if (!SECTIONS.includes(id)) {
-        return <span className="text-danger">cd: no such section: {arg}. try: {SECTIONS.join(", ")}</span>;
-      }
-      ctx.navigate(id);
-      return <M>→ ~/{id}</M>;
+    case "theme": {
+      const now = document.documentElement.dataset.look;
+      const next = /^(aesthetic|agent)$/i.test(arg) ? "agent" : /^crazy$/i.test(arg) ? "crazy" : now === "crazy" ? "agent" : "crazy";
+      if (arg && !/^(aesthetic|agent|crazy)$/i.test(arg)) return <M>usage: theme [crazy | aesthetic]</M>;
+      if (next === now) return <M>already there.</M>;
+      ctx.close?.();
+      switchLook(next);
+      return <M>switching to {next === "crazy" ? "crazy" : "aesthetic"}…</M>;
     }
 
     case "sudo":
-      if (/hire/i.test(arg)) {
-        setTimeout(() => {
-          window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent("Let's talk about a role")}`;
-        }, 900);
-        return (
-          <div>
-            <p>
-              <M>[sudo] password for recruiter:</M> ********
-            </p>
-            <p>
-              <A>✓ access granted.</A> excellent decision. opening your mail client…
-            </p>
-          </div>
-        );
-      }
-      return <span className="text-danger">guest is not in the sudoers file. This incident will be reported. (try `sudo hire-me`)</span>;
-
-    case "rm":
-      return <span className="text-danger">rm: refusing to touch production. nice try 😉</span>;
-
-    case "date":
-      return <span>{new Date().toString()}</span>;
-
-    case "echo":
-      return <span>{arg}</span>;
-
-    case "history":
-      return list(ctx.history.map((h, i) => <><M>{String(i + 1).padStart(3, " ")}</M>  {h}</>));
-
-    case "clear":
-      ctx.clear();
-      return null;
+      if (!arg) return undefined;
+      setTimeout(() => {
+        window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent("Let's talk about a role")}`;
+      }, 900);
+      return (
+        <div>
+          <p>
+            <M>[sudo] password for recruiter:</M> ********
+          </p>
+          <p>
+            <A>✓ access granted.</A> excellent decision. opening your mail client…
+          </p>
+        </div>
+      );
 
     case "exit":
       if (ctx.exit) {
@@ -312,10 +291,6 @@ export function run(input, ctx) {
       return <A>wake up, recruiter… the matrix has you. follow the white rabbit → `sudo hire-me`</A>;
 
     default:
-      return (
-        <span>
-          <span className="text-danger">command not found: {cmd}</span> <M>— type `help`</M>
-        </span>
-      );
+      return undefined;
   }
 }

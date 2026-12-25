@@ -1,4 +1,4 @@
-import Link from "next/link";
+import HomeLink from "@/components/look/HomeLink.jsx";
 
 export const metadata = { title: "404 – command not found" };
 
@@ -23,15 +23,15 @@ export default function NotFound() {
             <p className="pt-4 text-6xl font-extrabold text-white glow sm:text-8xl">404</p>
             <p className="text-muted">The page you were looking for has been moved, deleted, or never existed.</p>
             <div className="flex flex-wrap gap-3 pt-6">
-              <Link href="/" className="btn btn-primary">
+              <HomeLink className="btn btn-primary">
                 cd ~ (home)
-              </Link>
-              <Link href="/#work" className="btn btn-ghost">
+              </HomeLink>
+              <HomeLink hash="#work" className="btn btn-ghost">
                 view work
-              </Link>
-              <Link href="/#contact" className="btn btn-ghost">
+              </HomeLink>
+              <HomeLink hash="#contact" className="btn btn-ghost">
                 contact
-              </Link>
+              </HomeLink>
             </div>
           </div>
         </div>
